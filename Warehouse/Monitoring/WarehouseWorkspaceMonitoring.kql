@@ -1,0 +1,424 @@
+// Fabric Warehouse workspace monitoring: 22 read-only investigation queries.
+// Source: https://learn.microsoft.com/en-us/fabric/data-warehouse/warehouse-workspace-monitoring
+//
+// Run ONE numbered section at a time in the workspace monitoring database's KQL editor.
+// Enable workspace monitoring first; querying it requires at least Contributor access.
+// To monitor one warehouse, add | where ItemId == "<item-guid>" after each
+// WarehouseExecutions source in the selected section, before aggregation.
+//
+// Scope and interpretation:
+// - Only completed, user-initiated distributed queries are recorded. No live queries,
+//   front-end-only statements, system activity, query text, or query hashes.
+// - Unless stated otherwise, windows/bins use Timestamp (record generation time), UTC.
+//   Recent results can change as events arrive; allow for telemetry delay in alerts.
+// - ItemName, WorkspaceName, and CapacityName are unsupported; use IDs.
+// - Cross-database activity is attributed to the item the user connected to.
+// - CPU milliseconds are neither capacity utilization/CUs nor billing cost.
+// - Percentiles and dcount are estimates. Small samples and workload-mix changes
+//   can mislead; thresholds below are examples, not Fabric service limits.
+// - Default retention is 30 days. Monitoring queries consume Eventhouse/KQL resources.
+//
+// Index:
+// 01 Data quality and coverage        12 Failure-rate regression
+// 02 Warehouse health scorecard       13 Newly observed error codes
+// 03 Five-minute workload timeline    14 Cancellation hotspots
+// 04 Success-and-latency SLO           15 Busy SQL connections
+// 05 Slowest completed executions     16 Missing expected activity
+// 06 Highest-CPU executions           17 Record-generation delay
+// 07 CPU used by failed/canceled work 18 Duration distribution
+// 08 Identity-claims attribution      19 CPU concentration
+// 09 Operation mix                    20 Historical overlap estimate
+// 10 Weekly/hourly workload pattern   21 Execution drill-through
+// 11 Latency regression               22 Query-volume anomalies
+
+// === 01. Data quality and coverage ===
+// Start here before trusting aggregates. Repeated IDs are a signal to investigate,
+// not proof of duplicates: dcount is approximate. No rows can also mean no workload.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Events = count(),
+    ApproxExecutionIds = dcount(OperationId),
+    MissingOperationIds = countif(isempty(OperationId)),
+    MissingDuration = countif(isnull(DurationMs)),
+    NegativeDuration = countif(DurationMs < 0),
+    MissingCpu = countif(isnull(CpuTimeMs)),
+    NegativeCpu = countif(CpuTimeMs < 0),
+    MissingEndTime = countif(isnull(OperationEndTime)),
+    InvalidIntervals = countif(OperationStartTime > OperationEndTime),
+    UnknownStatuses = countif(Status !in ("Succeeded", "Failed", "Canceled", "Cancelled")),
+    FirstRecord = min(Timestamp),
+    LastRecord = max(Timestamp),
+    ObservedStatuses = make_set(Status, 20)
+    by ItemId, ItemKind
+| order by Events desc
+
+// === 02. Warehouse health scorecard ===
+// A compact dashboard table: reliability, tail latency, and distributed CPU.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Queries = count(),
+    Succeeded = countif(Status == "Succeeded"),
+    Failed = countif(Status == "Failed"),
+    Canceled = countif(Status in ("Canceled", "Cancelled")),
+    P50Ms = percentile(DurationMs, 50),
+    P95Ms = percentile(DurationMs, 95),
+    P99Ms = percentile(DurationMs, 99),
+    TotalCpuMs = sum(CpuTimeMs),
+    CpuSamples = countif(isnotnull(CpuTimeMs)),
+    LastRecord = max(Timestamp)
+    by ItemId, ItemKind
+| extend
+    FailurePct = round(100.0 * Failed / Queries, 2),
+    CanceledPct = round(100.0 * Canceled / Queries, 2),
+    TotalCpuHours = round(TotalCpuMs / 3600000.0, 3)
+| order by FailurePct desc, P95Ms desc
+
+// === 03. Five-minute workload timeline ===
+// Use separate dashboard panels for counts, milliseconds, and CPU seconds.
+// Missing bins mean no observed events, not necessarily zero actual activity.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Queries = count(),
+    Failed = countif(Status == "Failed"),
+    Canceled = countif(Status in ("Canceled", "Cancelled")),
+    P95Ms = percentile(DurationMs, 95),
+    CpuSeconds = sum(CpuTimeMs) / 1000.0
+    by TimeBin = bin(Timestamp, 5m), ItemId, ItemKind
+| extend FailurePct = round(100.0 * Failed / Queries, 2)
+| order by TimeBin asc
+
+// === 04. Success-and-latency SLO ===
+// Good = succeeded within 10 seconds. Failed, canceled, unknown-status, and
+// missing-duration events are not good. This is a query-event SLI, not uptime.
+let TargetPct = 99.0;
+let DurationLimitMs = 10000;
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Total = count(),
+    Good = countif(Status == "Succeeded" and DurationMs between (0 .. DurationLimitMs))
+    by ItemId, ItemKind
+| extend Bad = Total - Good, AllowedBad = Total * (100.0 - TargetPct) / 100.0
+| extend
+    GoodPct = round(100.0 * Good / Total, 3),
+    ErrorBudgetConsumedPct = round(100.0 * Bad / AllowedBad, 2)
+| extend BudgetExceeded = Bad > AllowedBad
+| order by ErrorBudgetConsumedPct desc
+
+// === 05. Slowest completed executions ===
+// Take the OperationId to Query Insights using section 21.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| where DurationMs >= 0
+| top 50 by DurationMs desc
+| project Timestamp, ItemId, ItemKind, OperationId, OperationName, Status,
+    DurationSeconds = round(DurationMs / 1000.0, 2),
+    CpuSeconds = round(CpuTimeMs / 1000.0, 2), ResultCode, SqlConnectionId
+
+// === 06. Highest-CPU executions ===
+// CPU/elapsed is a descriptive ratio, NOT DOP, available cores, or CPU utilization.
+// Low ratios do not establish blocking or I/O waits.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| where CpuTimeMs >= 0
+| top 50 by CpuTimeMs desc
+| extend CpuToElapsedRatio =
+    iff(DurationMs > 0, round(todouble(CpuTimeMs) / DurationMs, 2), real(null))
+| project Timestamp, ItemId, ItemKind, OperationId, OperationName, Status,
+    DurationMs, CpuTimeMs, CpuToElapsedRatio, SqlConnectionId
+
+// === 07. CPU used by failed or canceled work ===
+// Prioritize expensive unsuccessful executions, without assuming the CPU was avoidable.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Queries = count(),
+    UnsuccessfulQueries = countif(Status in ("Failed", "Canceled", "Cancelled")),
+    TotalCpuMs = sum(CpuTimeMs),
+    UnsuccessfulCpuMs = sumif(CpuTimeMs, Status in ("Failed", "Canceled", "Cancelled")),
+    CpuSamples = countif(isnotnull(CpuTimeMs))
+    by ItemId, ItemKind
+| extend UnsuccessfulCpuPct =
+    iff(TotalCpuMs > 0, round(100.0 * UnsuccessfulCpuMs / TotalCpuMs, 2), real(null))
+| order by UnsuccessfulCpuMs desc
+
+// === 08. Identity-claims attribution ===
+// The published schema does not guarantee particular Identity claim keys.
+// Inspect these claims, then group by your verified stable user/service-principal key.
+// Raw claims can split one principal across rows and may contain personal information.
+// Limit access to results; do not publish raw claims in broad-access dashboards.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| extend IdentityClaims = tostring(Identity)
+| summarize
+    Queries = count(),
+    Failed = countif(Status == "Failed"),
+    TotalCpuMs = sum(CpuTimeMs),
+    P95Ms = percentile(DurationMs, 95)
+    by ItemId, ItemKind, IdentityClaims
+| top 50 by TotalCpuMs desc
+
+// === 09. Operation mix ===
+// Distinguish workload composition changes from slower individual executions.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Queries = count(),
+    Failed = countif(Status == "Failed"),
+    P50Ms = percentile(DurationMs, 50),
+    P95Ms = percentile(DurationMs, 95),
+    TotalCpuMs = sum(CpuTimeMs)
+    by ItemId, ItemKind, OperationName
+| extend FailurePct = round(100.0 * Failed / Queries, 2)
+| order by ItemId asc, Queries desc
+
+// === 10. Weekly/hourly workload pattern ===
+// UTC: Sunday=0. Totals cover 21 days; they are not per-day averages.
+WarehouseExecutions
+| where Timestamp > ago(21d)
+| extend DayOfWeek = toint(dayofweek(Timestamp) / 1d),
+    HourUtc = datetime_part("hour", Timestamp)
+| summarize
+    Queries = count(),
+    P95Ms = percentile(DurationMs, 95),
+    CpuHours = sum(CpuTimeMs) / 3600000.0
+    by ItemId, ItemKind, DayOfWeek, HourUtc
+| order by ItemId asc, DayOfWeek asc, HourUtc asc
+
+// === 11. Latency regression: recent hour versus previous 24 hours ===
+// Successful executions only; compare like operation names and require samples.
+// OperationName is NOT a query hash: inspect Query Insights before declaring regression.
+// Exclude the newest five minutes as an example delay allowance; tune for your data.
+let WindowEnd = ago(5m);
+let RecentStart = WindowEnd - 1h;
+let BaselineStart = RecentStart - 24h;
+let Samples = materialize(
+    WarehouseExecutions
+    | where Timestamp >= BaselineStart and Timestamp < WindowEnd
+    | where Status == "Succeeded" and DurationMs >= 0
+    | project Timestamp, ItemId, ItemKind, OperationName, DurationMs
+);
+let Baseline =
+    Samples
+    | where Timestamp < RecentStart
+    | summarize BaselineCount = count(), BaselineP95Ms = percentile(DurationMs, 95)
+        by ItemId, ItemKind, OperationName;
+Samples
+| where Timestamp >= RecentStart
+| summarize RecentCount = count(), RecentP95Ms = percentile(DurationMs, 95)
+    by ItemId, ItemKind, OperationName
+| join kind=inner Baseline on ItemId, ItemKind, OperationName
+| where RecentCount >= 30 and BaselineCount >= 100 and BaselineP95Ms > 0
+| extend P95Ratio = round(RecentP95Ms / BaselineP95Ms, 2),
+    IncreaseMs = RecentP95Ms - BaselineP95Ms
+| where P95Ratio >= 2.0 and IncreaseMs >= 1000
+| order by P95Ratio desc
+
+// === 12. Failure-rate regression ===
+// Alert candidate: minimum samples, >=5-point increase, and >=10% recent failures.
+let WindowEnd = ago(5m);
+let RecentStart = WindowEnd - 1h;
+let BaselineStart = RecentStart - 24h;
+let Samples = materialize(
+    WarehouseExecutions
+    | where Timestamp >= BaselineStart and Timestamp < WindowEnd
+    | project Timestamp, ItemId, ItemKind, Status
+);
+let Baseline =
+    Samples
+    | where Timestamp < RecentStart
+    | summarize BaselineCount = count(), BaselineFailed = countif(Status == "Failed")
+        by ItemId, ItemKind
+    | extend BaselineFailurePct = 100.0 * BaselineFailed / BaselineCount;
+Samples
+| where Timestamp >= RecentStart
+| summarize RecentCount = count(), RecentFailed = countif(Status == "Failed")
+    by ItemId, ItemKind
+| extend RecentFailurePct = 100.0 * RecentFailed / RecentCount
+| join kind=inner Baseline on ItemId, ItemKind
+| where RecentCount >= 20 and BaselineCount >= 100
+| extend IncreasePercentagePoints = RecentFailurePct - BaselineFailurePct
+| where RecentFailurePct >= 10 and IncreasePercentagePoints >= 5
+| project ItemId, ItemKind, RecentCount, RecentFailed,
+    RecentFailurePct = round(RecentFailurePct, 2),
+    BaselineFailurePct = round(BaselineFailurePct, 2),
+    IncreasePercentagePoints = round(IncreasePercentagePoints, 2)
+| order by IncreasePercentagePoints desc
+
+// === 13. Newly observed error codes ===
+// "New" means absent from this item's preceding seven-day baseline, not globally new.
+let RecentStart = ago(1h);
+let BaselineStart = RecentStart - 7d;
+let SeenBefore =
+    WarehouseExecutions
+    | where Timestamp >= BaselineStart and Timestamp < RecentStart
+    | where Status == "Failed" and isnotempty(ResultCode)
+    | distinct ItemId, ItemKind, ResultCode;
+WarehouseExecutions
+| where Timestamp >= RecentStart
+| where Status == "Failed" and isnotempty(ResultCode)
+| summarize Failures = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp),
+    ExampleOperationIds = make_set(OperationId, 5)
+    by ItemId, ItemKind, ResultCode
+| join kind=leftanti SeenBefore on ItemId, ItemKind, ResultCode
+| order by Failures desc
+
+// === 14. Cancellation hotspots ===
+// Cancellation does not establish a timeout, user action, or service fault.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| summarize
+    Queries = count(),
+    Canceled = countif(Status in ("Canceled", "Cancelled")),
+    CanceledCpuMs = sumif(CpuTimeMs, Status in ("Canceled", "Cancelled"))
+    by ItemId, ItemKind, OperationName
+| where Queries >= 20 and Canceled > 0
+| extend CancellationPct = round(100.0 * Canceled / Queries, 2)
+| order by CancellationPct desc, CanceledCpuMs desc
+
+// === 15. Busy SQL connections ===
+// Historical activity per connection, NOT open connections or active sessions.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| where isnotempty(SqlConnectionId)
+| summarize
+    Queries = count(),
+    Failed = countif(Status == "Failed"),
+    TotalCpuMs = sum(CpuTimeMs),
+    P95Ms = percentile(DurationMs, 95),
+    FirstRecord = min(Timestamp),
+    LastRecord = max(Timestamp)
+    by ItemId, ItemKind, SqlConnectionId
+| top 50 by Queries desc
+
+// === 16. Missing expected activity ===
+// REPLACE the watchlist. Expected IDs are necessary to detect zero events.
+// This flags missing completed-query telemetry, NOT a proven warehouse outage.
+// Use only for items expected to complete qualifying queries during this window.
+let ExpectedItems = datatable(ItemId:string, Label:string)
+[
+    "<warehouse-item-guid>", "Expected warehouse"
+];
+let Activity =
+    WarehouseExecutions
+    | where Timestamp > ago(24h)
+    | summarize RecentCompletions = countif(Timestamp > ago(30m)),
+        LastRecord = max(Timestamp) by ItemId;
+ExpectedItems
+| join kind=leftouter Activity on ItemId
+| extend RecentCompletions = coalesce(RecentCompletions, tolong(0))
+| where RecentCompletions == 0
+| project ItemId, Label, RecentCompletions, LastRecord
+
+// === 17. Record-generation delay ===
+// Timestamp - OperationEndTime measures generation delay, NOT full ingestion latency.
+// Large/negative values merit investigation before using tight alert windows.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| where isnotnull(OperationEndTime)
+| extend GenerationDelaySeconds = (Timestamp - OperationEndTime) / 1s
+| summarize
+    Events = count(),
+    NegativeDelays = countif(GenerationDelaySeconds < 0),
+    P50DelaySeconds = percentile(GenerationDelaySeconds, 50),
+    P95DelaySeconds = percentile(GenerationDelaySeconds, 95),
+    MaxDelaySeconds = max(GenerationDelaySeconds)
+    by ItemId, ItemKind
+| order by P95DelaySeconds desc
+
+// === 18. Duration distribution ===
+// Track shifts between bands instead of relying on averages.
+WarehouseExecutions
+| where Timestamp > ago(24h)
+| where DurationMs >= 0
+| extend DurationBand = case(
+    DurationMs < 1000, "1: <1s",
+    DurationMs < 10000, "2: 1s-<10s",
+    DurationMs < 60000, "3: 10s-<1m",
+    DurationMs < 300000, "4: 1m-<5m",
+    "5: >=5m")
+| summarize Queries = count(), TotalCpuMs = sum(CpuTimeMs)
+    by ItemId, ItemKind, DurationBand, Status
+| order by ItemId asc, DurationBand asc, Status asc
+
+// === 19. CPU concentration: executions contributing the most per item ===
+// High shares suggest investigating a few executions before broad tuning changes.
+// Only known nonnegative CPU samples contribute to this denominator.
+let Samples = materialize(
+    WarehouseExecutions
+    | where Timestamp > ago(24h)
+    | where CpuTimeMs >= 0
+    | project ItemId, ItemKind, OperationId, OperationName, CpuTimeMs, DurationMs
+);
+let Totals = Samples | summarize ItemCpuMs = sum(CpuTimeMs) by ItemId, ItemKind;
+Samples
+| join kind=inner Totals on ItemId, ItemKind
+| where ItemCpuMs > 0
+| extend ItemCpuSharePct = round(100.0 * CpuTimeMs / ItemCpuMs, 2)
+| top 100 by ItemCpuSharePct desc
+| project ItemId, ItemKind, OperationId, OperationName, CpuTimeMs,
+    DurationMs, ItemCpuSharePct
+
+// === 20. Historical overlap estimate from completed query intervals ===
+// NOT live concurrency: excludes running/unrecorded queries and can undercount.
+// Each minute shows average overlap, not peak concurrency. Restrict ItemId first
+// on busy workspaces; expansion is bounded to six hours (<=361 bins per event).
+// Scan records from the last day; unusually delayed records may be missed.
+let WindowEnd = bin(ago(5m), 1m);
+let WindowStart = WindowEnd - 6h;
+WarehouseExecutions
+| where Timestamp > ago(1d)
+| where OperationEndTime > WindowStart and OperationStartTime < WindowEnd
+| where OperationEndTime > OperationStartTime
+| extend ClippedStart = max_of(OperationStartTime, WindowStart),
+    ClippedEnd = min_of(OperationEndTime, WindowEnd)
+| mv-expand Minute = range(bin(ClippedStart, 1m), bin(ClippedEnd, 1m), 1m) to typeof(datetime)
+| extend OverlapMs =
+    (min_of(ClippedEnd, Minute + 1m) - max_of(ClippedStart, Minute)) / 1ms
+| where OverlapMs > 0
+| summarize AverageObservedOverlap = sum(OverlapMs) / 60000.0
+    by ItemId, ItemKind, Minute
+| order by Minute asc
+
+// === 21. Execution drill-through ===
+// REPLACE OperationId. Increase the window within retention if needed.
+let SelectedOperationId = "<operation-guid>";
+WarehouseExecutions
+| where Timestamp > ago(7d)
+| where OperationId == SelectedOperationId
+| project Timestamp, OperationStartTime, OperationEndTime, ItemId, ItemKind,
+    OperationId, OperationName, Status, ResultCode, DurationMs, CpuTimeMs,
+    SqlConnectionId, CapacityId, WorkspaceId, Region
+| order by Timestamp asc
+//
+// Then open the returned item and run this T-SQL in its SQL editor, NOT here:
+// SELECT *
+// FROM queryinsights.exec_requests_history
+// WHERE distributed_statement_id = '<operation-guid>';
+// Query Insights can take up to 15 minutes to show a completed execution.
+
+// === 22. Query-volume anomalies ===
+// Hourly completion-record counts; full hours only, with a five-minute allowance.
+// Daily seasonality (24 bins), 14-day history. Tune for your workload/calendar.
+// Zero-filled bins may mean missing telemetry, not actual inactivity.
+// Items with <7 days of observed history or <100 events are excluded.
+// The model fits available history: this is exploratory, not a validated alert.
+let WindowEnd = bin(ago(5m), 1h);
+let WindowStart = WindowEnd - 14d;
+WarehouseExecutions
+| where Timestamp >= WindowStart and Timestamp < WindowEnd
+| make-series Queries = count() default=0,
+    OlderEvents = countif(Timestamp < WindowEnd - 7d) default=0 on Timestamp
+    from WindowStart to WindowEnd step 1h by ItemId, ItemKind
+| extend TotalQueries = array_sum(Queries)
+| where TotalQueries >= 100 and array_sum(OlderEvents) > 0
+| extend (Anomaly, Score, Baseline) = series_decompose_anomalies(Queries, 2.5, 24, "linefit")
+| mv-expand Timestamp to typeof(datetime), Queries to typeof(long),
+    Anomaly to typeof(long), Score to typeof(real), Baseline to typeof(real)
+| where Timestamp >= WindowEnd - 24h and Anomaly != 0
+| project Timestamp, ItemId, ItemKind, Queries,
+    ExpectedQueries = round(Baseline, 1), Anomaly, Score
+| order by Timestamp desc, Score desc
