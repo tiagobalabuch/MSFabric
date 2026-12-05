@@ -1,0 +1,1808 @@
+{
+  "$schema": "https://dataexplorer.azure.com/static/d/schema/93/dashboard.json",
+  "schema_version": 93,
+  "id": "302a85b0-05ec-4b3b-bd2f-4106dca072f7",
+  "eTag": "\"\"",
+  "title": "Fabric Warehouse Monitoring",
+  "autoRefresh": {
+    "enabled": true,
+    "defaultInterval": "5m",
+    "minInterval": "1m"
+  },
+  "tiles": [
+    {
+      "id": "362cca4f-7232-4c11-b689-1e30e3cc5574",
+      "title": "Overview",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "markdownText": "**Warehouse operations** | Completed distributed queries | UTC",
+      "visualOptions": {}
+    },
+    {
+      "id": "780bacff-4ed4-4b1b-a242-b78ad32d1b86",
+      "title": "Performance",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "markdownText": "## Performance investigation\nRegressions compare the hour ending five minutes before the selected end with the preceding 24 hours. Historical overlap covers at most six hours and is not live or peak concurrency. Right-click execution rows to drill through to Diagnostics.",
+      "visualOptions": {}
+    },
+    {
+      "id": "eac6695d-9347-4478-8212-5f3ca017ab5e",
+      "title": "Reliability",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "markdownText": "## Reliability and SLOs\nExample SLO: 99% of recorded executions succeed within 10 seconds. Regression windows and seven-day error-code baselines are anchored to the selected end; they can extend before the selected start. Empty alert-candidate tables do not prove health.",
+      "visualOptions": {}
+    },
+    {
+      "id": "229dae78-98e3-4da5-a729-4ff963c685cd",
+      "title": "Workload",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "markdownText": "## Workload attribution\nSelect a longer time range to study weekly patterns. Identity fingerprints represent complete claims, not verified stable user IDs. Anomalies use 14 days ending before the selected end; they are exploratory, not configured alerts.",
+      "visualOptions": {}
+    },
+    {
+      "id": "8b319b98-348d-477b-9ca1-2db1a40daf79",
+      "title": "Diagnostics",
+      "hideTitle": true,
+      "visualType": "markdownCard",
+      "pageId": "05c58f7b-43ec-49e7-8c0a-c85747956624",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "markdownText": "## Diagnostics and setup\n**Connect:** Manage > Data sources > Add > KQL Database; choose it in **Monitoring database**, then save its default.\nCompleted distributed queries only, not live activity. CPU time is not CUs or billing cost; empty results do not prove health. Enter an **Operation ID** or **Expected item IDs** below.",
+      "visualOptions": {}
+    },
+    {
+      "id": "1c772339-f2eb-4276-865b-1ae7ca739005",
+      "title": "Executions",
+      "description": "Completed distributed-query records in the selected scope. Fewer than 30 records is labeled low activity, not healthy.",
+      "visualType": "multistat",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 6,
+        "height": 5
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "244615a7-b520-4775-8d58-9cfe6801334a"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "30ce54b5-9415-41a6-a7fe-941c466a13d1",
+            "ruleName": "Execution count accent",
+            "applyTo": "cells",
+            "visualType": "multistat",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Value",
+            "conditions": [
+              {
+                "column": "Executions",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "blue",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Context",
+        "multiStat__displayOrientation": "vertical",
+        "multiStat__slot": {
+          "width": 1,
+          "height": 1
+        }
+      }
+    },
+    {
+      "id": "4a5e5430-c30f-4f4f-8b0d-3391a3ffb0d3",
+      "title": "Success rate",
+      "description": "Succeeded executions divided by all recorded executions, including failed, canceled, and other outcomes.",
+      "visualType": "multistat",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 6,
+        "y": 2,
+        "width": 6,
+        "height": 5
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "af310461-ec45-4fe4-80c3-a75add7c06f5"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "522536ca-28f2-4c28-89a8-88c13082a707",
+            "ruleName": "Success rate accent, not a health threshold",
+            "applyTo": "cells",
+            "visualType": "multistat",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Value",
+            "conditions": [
+              {
+                "column": "Total",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "blue",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Context",
+        "multiStat__displayOrientation": "vertical",
+        "multiStat__slot": {
+          "width": 1,
+          "height": 1
+        }
+      }
+    },
+    {
+      "id": "131ad537-2a62-40d0-8d5e-92f0c2858197",
+      "title": "Failed",
+      "description": "Failed execution count, with failure percentage and cancellation count shown separately. No records is not a zero-percent failure rate.",
+      "visualType": "multistat",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 12,
+        "y": 2,
+        "width": 6,
+        "height": 5
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d1848653-0234-466c-8ba1-807037910929"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "60929c29-c09e-4110-aa3f-68e84639ada3",
+            "ruleName": "Observed failures",
+            "applyTo": "cells",
+            "visualType": "multistat",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Value",
+            "conditions": [
+              {
+                "column": "Failed",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "red",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Context",
+        "multiStat__displayOrientation": "vertical",
+        "multiStat__slot": {
+          "width": 1,
+          "height": 1
+        }
+      }
+    },
+    {
+      "id": "06d5d415-7485-4e40-9ae9-e7f0c98fa160",
+      "title": "P95 duration",
+      "description": "Estimated P95 elapsed duration across valid duration samples, rounded to the nearest second. Fewer than 30 samples is explicitly labeled.",
+      "visualType": "multistat",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 18,
+        "y": 2,
+        "width": 6,
+        "height": 5
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c90e49e7-b0eb-439b-91f3-61058fec2058"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "2e93bd5f-72e8-4fdc-8278-5cc4e8fbeb74",
+            "ruleName": "Duration accent, not a health threshold",
+            "applyTo": "cells",
+            "visualType": "multistat",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Value",
+            "conditions": [
+              {
+                "column": "Samples",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "blue",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "multiStat__textSize": "auto",
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Context",
+        "multiStat__displayOrientation": "vertical",
+        "multiStat__slot": {
+          "width": 1,
+          "height": 1
+        }
+      }
+    },
+    {
+      "id": "9e1043b7-65c1-4b16-9305-e29eb528155f",
+      "title": "Execution outcomes",
+      "description": "Observed completion-record counts per time bucket. Unobserved buckets are not filled with zeros.",
+      "visualType": "stackedcolumn",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 0,
+        "y": 7,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "64dee9af-bb4f-43d7-be79-676b4a5064d7"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "TimeBin",
+        "xColumnTitle": "",
+        "yColumns": [
+          "Executions"
+        ],
+        "seriesColumns": [
+          "Outcome"
+        ],
+        "seriesColors": {
+          "Outcome:Succeeded:Executions": "rgba(0,127,134,1)",
+          "Outcome:Failed:Executions": "rgba(196,43,28,1)",
+          "Outcome:Canceled:Executions": "rgba(196,139,0,1)",
+          "Outcome:Other:Executions": "rgba(120,120,128,1)"
+        },
+        "xAxisScale": "linear",
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "Executions",
+            "columns": [],
+            "yAxisMinimumValue": 0,
+            "yAxisMaximumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        }
+      }
+    },
+    {
+      "id": "b023da59-dfa2-44bd-b37a-5f35e3084234",
+      "title": "Slowest executions",
+      "description": "Up to eight completed executions, sorted by elapsed duration. Full OperationId values can be copied into Query Insights as distributed_statement_id. DurationSeconds uses a relative blue scale, not a health threshold. Right-click a row to investigate in Diagnostics.",
+      "visualType": "table",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 12,
+        "y": 7,
+        "width": 12,
+        "height": 7
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "af66e2d9-f1df-4013-a348-8eb4f19deb49"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "7ca845e1-058a-440e-ac76-e5d8a9c6d016",
+            "ruleName": "Relative elapsed duration, not a health threshold",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByValue",
+            "column": "DurationSeconds",
+            "themeName": "blue",
+            "minValue": "0",
+            "maxValue": null,
+            "reverseTheme": false
+          },
+          {
+            "id": "1b0ce438-2d43-42ce-860b-883976676890",
+            "ruleName": "Failed execution",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Outcome",
+            "conditions": [
+              {
+                "column": "Outcome",
+                "operator": "==",
+                "values": ["Failed"]
+              }
+            ],
+            "color": "red",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          },
+          {
+            "id": "b3624016-c3ce-4681-9505-c8bf5e8aeaae",
+            "ruleName": "Canceled execution",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Outcome",
+            "conditions": [
+              {
+                "column": "Outcome",
+                "operator": "==",
+                "values": ["Canceled"]
+              }
+            ],
+            "color": "yellow",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": false,
+        "crossFilter": [],
+        "drillthrough": [
+          {
+            "pairs": [
+              {
+                "property": "OperationId",
+                "parameterId": "2fdf5cdb-46eb-49db-bcd6-b95701b4d543"
+              }
+            ],
+            "destinationPages": [
+              "05c58f7b-43ec-49e7-8c0a-c85747956624"
+            ],
+            "notes": "Investigate this execution",
+            "disabled": false
+          }
+        ],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "ac8fca67-5320-4b6d-9c40-82248eb034c5",
+      "title": "Items needing attention",
+      "description": "Items with failures, cancellations, unknown statuses, P95 above 10 seconds, or fewer than 30 valid duration samples. Full ItemId values are always included; right-click an ItemId to filter the page. Optional ItemNames maps GUIDs to names in the separate Item column, falling back to item kind. An empty table is not proof of health.",
+      "visualType": "table",
+      "pageId": "f4207ff2-08fc-45ad-a416-9706336ee617",
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 24,
+        "height": 6
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3a751103-fb00-478c-86e8-40d76fb1d02b"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "colorRules": [
+          {
+            "id": "9fec4f7f-66a3-4f66-9cbe-116576c8aff8",
+            "ruleName": "Failures",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Failed",
+            "conditions": [
+              {
+                "column": "Failed",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "red",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          },
+          {
+            "id": "514a53c4-cb24-4304-9f22-c9c85d20449b",
+            "ruleName": "Cancellations",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Canceled",
+            "conditions": [
+              {
+                "column": "Canceled",
+                "operator": ">",
+                "values": ["0"]
+              }
+            ],
+            "color": "yellow",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          },
+          {
+            "id": "8338b722-11b7-4e1b-984e-e7bd785a1705",
+            "ruleName": "Limited or unknown evidence",
+            "applyTo": "cells",
+            "visualType": "table",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "Evidence",
+            "conditions": [
+              {
+                "column": "Evidence",
+                "operator": "!=",
+                "values": ["30+ samples"]
+              }
+            ],
+            "color": "yellow",
+            "tag": "",
+            "icon": null,
+            "hideText": false
+          }
+        ],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "631ba78f-802f-484e-8a3e-100b809ccd3e",
+      "title": "Slowest completed executions",
+      "visualType": "table",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "58e61b7d-19b0-45f5-b88a-162a9bb791dd"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [
+          {
+            "pairs": [
+              {
+                "property": "ItemId",
+                "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f"
+              },
+              {
+                "property": "OperationId",
+                "parameterId": "2fdf5cdb-46eb-49db-bcd6-b95701b4d543"
+              }
+            ],
+            "destinationPages": [
+              "05c58f7b-43ec-49e7-8c0a-c85747956624"
+            ],
+            "notes": "Investigate this execution",
+            "disabled": false
+          }
+        ],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "632bc5bd-e65f-4549-83b4-a25248991e0e",
+      "title": "Highest-CPU executions",
+      "visualType": "table",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 12,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2b5f115e-324d-4652-8f91-6737ec5fdd0b"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [
+          {
+            "pairs": [
+              {
+                "property": "ItemId",
+                "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f"
+              },
+              {
+                "property": "OperationId",
+                "parameterId": "2fdf5cdb-46eb-49db-bcd6-b95701b4d543"
+              }
+            ],
+            "destinationPages": [
+              "05c58f7b-43ec-49e7-8c0a-c85747956624"
+            ],
+            "notes": "Investigate this execution",
+            "disabled": false
+          }
+        ],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "ccb260c4-caf9-412d-9580-1be7d5e6cc40",
+      "title": "Latency regressions: recent hour vs prior 24h",
+      "visualType": "table",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c6380fe5-e3ec-464d-99fc-451ea940aa25"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "4dddc075-d325-4a1a-a092-b9976bab0c11",
+      "title": "Duration distribution",
+      "visualType": "column",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 12,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9d1a9d1f-cb51-44a5-9bba-df4a3940285a"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "DurationBand",
+        "xColumnTitle": "",
+        "yColumns": [
+          "Queries"
+        ],
+        "seriesColumns": [
+          "Status"
+        ],
+        "xAxisScale": "linear",
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "Executions",
+            "columns": [],
+            "yAxisMinimumValue": 0,
+            "yAxisMaximumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        }
+      }
+    },
+    {
+      "id": "36ed892b-0093-4d7a-82c5-fdd92abe167d",
+      "title": "Historical average observed overlap (not live)",
+      "visualType": "line",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 0,
+        "y": 19,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d4fc9f14-29cf-4c12-9d86-4dcb0f6706c5"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "Minute",
+        "xColumnTitle": "",
+        "yColumns": [
+          "AverageObservedOverlap"
+        ],
+        "seriesColumns": [
+          "ItemId"
+        ],
+        "xAxisScale": "linear",
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "Average observed overlap",
+            "columns": [],
+            "yAxisMinimumValue": 0,
+            "yAxisMaximumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        }
+      }
+    },
+    {
+      "id": "52a737fe-e43c-43bf-99d9-1a77ab4d5cc8",
+      "title": "Execution CPU concentration within each item",
+      "visualType": "table",
+      "pageId": "73505df7-bb89-47bc-be93-ee2cf2782de1",
+      "layout": {
+        "x": 12,
+        "y": 19,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ac3bbf9e-b8d2-4c9a-8f41-06ff640333d1"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": false,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [
+          {
+            "pairs": [
+              {
+                "property": "ItemId",
+                "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f"
+              },
+              {
+                "property": "OperationId",
+                "parameterId": "2fdf5cdb-46eb-49db-bcd6-b95701b4d543"
+              }
+            ],
+            "destinationPages": [
+              "05c58f7b-43ec-49e7-8c0a-c85747956624"
+            ],
+            "notes": "Investigate this execution",
+            "disabled": false
+          }
+        ],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "5a72bc0d-9f1a-405c-abd7-f2695ade7f60",
+      "title": "Success within 10 seconds: 99% SLO",
+      "visualType": "table",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "236e9cc0-4586-4631-909b-6f46ddad162f"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "8eb3b22b-b0bd-4160-bc1d-d0af67fe5707",
+      "title": "Failure-rate regressions",
+      "visualType": "table",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 12,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7582d068-552f-4b5b-929a-68cbdeac551a"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "3e40c1da-f3ee-47fb-a31d-a1af64e9ecb7",
+      "title": "New error codes: recent hour vs prior seven days",
+      "visualType": "table",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "44e8f894-179f-45d6-8e21-8880a87f3b89"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "39626ae1-c6c1-45cb-9e46-9a3c405a287d",
+      "title": "Cancellation hotspots",
+      "visualType": "table",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 12,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "596f67ec-8b14-4716-a8c6-9c44b611dfd5"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "f70ecb83-1fc2-470a-818a-e9756cd7e839",
+      "title": "CPU used by failed or canceled work",
+      "visualType": "table",
+      "pageId": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29",
+      "layout": {
+        "x": 0,
+        "y": 19,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9643ffcf-760e-4a33-9d10-4aa84537aba3"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "1aa5a674-b125-4540-81a1-5413ca24dc1f",
+      "title": "Operation mix",
+      "visualType": "table",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "8060ac0c-93aa-4cda-b7b5-801565899972"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "bae6a426-03bc-4a5c-8876-48e9ea93d8e1",
+      "title": "CPU by identity-claims fingerprint",
+      "visualType": "table",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 12,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "3d85b0dd-4b32-46d2-9ab9-5dc79dd427e9"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "edd103e3-31ae-4b55-b89d-e3ca88b9a1c6",
+      "title": "Weekday and hour patterns (selected range, UTC)",
+      "visualType": "table",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "13975dbb-bfbd-4fcd-8717-4c8cefc4a8d7"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "82987bc3-630f-407b-97fe-b312962d7faa",
+      "title": "Busy historical SQL connections",
+      "visualType": "table",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 12,
+        "y": 11,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ff1f0ec6-722f-4a39-a2aa-99890d9454da"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "2c544649-2611-411b-b5ab-ceabf1f31854",
+      "title": "Query-volume anomalies (14-day model)",
+      "visualType": "table",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 0,
+        "y": 19,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "e5f68978-309f-493c-9950-8b6f9a167c45"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": false,
+        "drillthroughDisabled": true,
+        "crossFilter": [
+          {
+            "interaction": "column",
+            "property": "ItemId",
+            "parameterId": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+            "disabled": false
+          }
+        ],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "a7dd880d-90e5-4129-bfe0-bad98b990ed3",
+      "title": "Distributed CPU trend",
+      "visualType": "line",
+      "pageId": "48597343-67ac-44f9-8907-89a36aa84d72",
+      "layout": {
+        "x": 12,
+        "y": 19,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "045be460-c2c3-4c93-905e-03e7c0893171"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "xColumn": "TimeBin",
+        "xColumnTitle": "",
+        "yColumns": [
+          "CpuSeconds"
+        ],
+        "seriesColumns": [
+          "ItemId"
+        ],
+        "xAxisScale": "linear",
+        "multipleYAxes": {
+          "base": {
+            "id": "-1",
+            "label": "CPU seconds",
+            "columns": [],
+            "yAxisMinimumValue": 0,
+            "yAxisMaximumValue": null,
+            "yAxisScale": "linear",
+            "horizontalLines": []
+          },
+          "additional": [],
+          "showMultiplePanels": false
+        }
+      }
+    },
+    {
+      "id": "0a02d769-102a-41c5-bab8-7858829fdb0b",
+      "title": "Telemetry quality and coverage",
+      "visualType": "table",
+      "pageId": "05c58f7b-43ec-49e7-8c0a-c85747956624",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "2fd551b6-7652-44f3-a561-2a021fa3e7e1"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "a3b90070-b654-4011-82a3-1d74312ee48a",
+      "title": "Record-generation delay (not ingestion latency)",
+      "visualType": "table",
+      "pageId": "05c58f7b-43ec-49e7-8c0a-c85747956624",
+      "layout": {
+        "x": 12,
+        "y": 3,
+        "width": 12,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "a7c61ab6-2b43-496b-b506-5268466150a2"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "dc4a361c-7043-4c9f-8071-b0b622370ac7",
+      "title": "Expected items with no completions in 30 minutes",
+      "visualType": "table",
+      "pageId": "05c58f7b-43ec-49e7-8c0a-c85747956624",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 24,
+        "height": 6
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "812e42bc-34c4-4118-bf97-435e50588e82"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    },
+    {
+      "id": "5b19a657-0dd5-4249-a9e6-ed738733f447",
+      "title": "Selected execution: use OperationId in Query Insights",
+      "visualType": "table",
+      "pageId": "05c58f7b-43ec-49e7-8c0a-c85747956624",
+      "layout": {
+        "x": 0,
+        "y": 17,
+        "width": 24,
+        "height": 8
+      },
+      "queryRef": {
+        "kind": "query",
+        "queryId": "95efef98-74be-463a-9955-5be5332f2611"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "colorRules": [],
+        "crossFilterDisabled": true,
+        "drillthroughDisabled": true,
+        "crossFilter": [],
+        "drillthrough": [],
+        "table__enableRenderLinks": false,
+        "table__renderLinks": []
+      }
+    }
+  ],
+  "baseQueries": [],
+  "embeddedApps": [],
+  "parameters": [
+    {
+      "kind": "dataSource",
+      "id": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93",
+      "displayName": "Monitoring database",
+      "description": "First add the existing workspace-monitoring KQL database through Manage > Data sources > Add, then select that source here. It must contain WarehouseExecutions.",
+      "defaultValue": {
+        "kind": "dataSource",
+        "dataSourceId": "08cdead0-92d5-4cc8-b13c-d0458b518d51"
+      },
+      "dataSource": {
+        "kind": "dataSource",
+        "values": {
+          "kind": "all"
+        }
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "duration",
+      "id": "dc446ef4-e33d-4afd-9f2b-19db2ff77ae8",
+      "displayName": "Time range",
+      "description": "UTC record-generation time; default last 24 hours.",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 24,
+        "unit": "hours"
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "f65f1480-8f4d-4c14-ae58-ee0f8841925f",
+      "displayName": "Item ID",
+      "description": "Paste a warehouse/endpoint item GUID. Blank includes all items.",
+      "variableName": "_itemId",
+      "selectionType": "freetext",
+      "defaultValue": {
+        "kind": "value",
+        "value": ""
+      },
+      "showOnPages": {
+        "kind": "all"
+      }
+    },
+    {
+      "kind": "string",
+      "id": "2fdf5cdb-46eb-49db-bcd6-b95701b4d543",
+      "displayName": "Operation ID",
+      "description": "Paste an execution GUID, or drill through from Performance.",
+      "variableName": "_operationId",
+      "selectionType": "freetext",
+      "defaultValue": {
+        "kind": "value",
+        "value": ""
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "05c58f7b-43ec-49e7-8c0a-c85747956624"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "c9ccdeae-a34d-4271-a9c7-416cfc90b2d3",
+      "displayName": "Expected item IDs",
+      "description": "Comma-separated item GUIDs expected to complete queries every 30 minutes. Blank uses Item ID, if set.",
+      "variableName": "_expectedItemIds",
+      "selectionType": "freetext",
+      "defaultValue": {
+        "kind": "value",
+        "value": ""
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "05c58f7b-43ec-49e7-8c0a-c85747956624"
+        ]
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "08cdead0-92d5-4cc8-b13c-d0458b518d51",
+      "name": "Setup required - add your monitoring KQL database",
+      "kind": "kusto-trident",
+      "clusterUri": "https://replace-with-monitoring-query-uri.invalid",
+      "databaseArtifactId": "11111111-1111-4111-8111-111111111111",
+      "database": "11111111-1111-4111-8111-111111111111",
+      "workspace": "22222222-2222-4222-8222-222222222222"
+    }
+  ],
+  "pages": [
+    {
+      "name": "Overview",
+      "id": "f4207ff2-08fc-45ad-a416-9706336ee617"
+    },
+    {
+      "name": "Performance",
+      "id": "73505df7-bb89-47bc-be93-ee2cf2782de1"
+    },
+    {
+      "name": "Reliability",
+      "id": "b6c3fcf6-e5d9-4e04-81ce-1c2218d82d29"
+    },
+    {
+      "name": "Workload",
+      "id": "48597343-67ac-44f9-8907-89a36aa84d72"
+    },
+    {
+      "name": "Diagnostics",
+      "id": "05c58f7b-43ec-49e7-8c0a-c85747956624"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "WarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| summarize Executions = count()\n| project Value = tostring(Executions), Context = case(Executions == 0, \"No completed-query records\", Executions < 30, \"Low activity (<30)\", \"Completed distributed queries\"), Executions",
+      "id": "244615a7-b520-4775-8d58-9cfe6801334a",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "WarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| summarize Total = count(), Succeeded = countif(Status == \"Succeeded\")\n| extend SuccessPct = iff(Total > 0, round(100.0 * Succeeded / Total, 1), real(null))\n| project Value = iff(Total > 0, strcat(tostring(SuccessPct), \"%\"), \"No data\"), Context = iff(Total > 0, strcat(Succeeded, \" of \", Total, \" executions\"), \"No completed-query records\"), Total, SuccessPct",
+      "id": "af310461-ec45-4fe4-80c3-a75add7c06f5",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "WarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| summarize Total = count(), Failed = countif(Status == \"Failed\"), Canceled = countif(Status in (\"Canceled\", \"Cancelled\"))\n| extend FailurePct = iff(Total > 0, round(100.0 * Failed / Total, 1), real(null))\n| project Value = iff(Total > 0, tostring(Failed), \"No data\"), Context = iff(Total > 0, strcat(tostring(FailurePct), \"% failed | \", Canceled, \" canceled\"), \"No completed-query records\"), Total, Failed, Canceled",
+      "id": "d1848653-0234-466c-8ba1-807037910929",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "let DisplayDuration = (milliseconds:real) {\n    let seconds = tolong(round(milliseconds / 1000.0, 0));\n    case(isnull(seconds), \"No data\", seconds < 60, strcat(seconds, \"s\"), seconds < 3600, strcat(tolong(seconds / 60), \"m \", seconds % 60, \"s\"), strcat(tolong(seconds / 3600), \"h \", tolong((seconds % 3600) / 60), \"m\"))\n};\nWarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| where DurationMs >= 0\n| summarize Samples = count(), P95Ms = percentile(DurationMs, 95)\n| project Value = DisplayDuration(todouble(P95Ms)), Context = case(Samples == 0, \"No duration samples\", Samples < 30, strcat(\"Low sample | \", Samples, \" queries\"), strcat(Samples, \" duration samples\")), Samples",
+      "id": "c90e49e7-b0eb-439b-91f3-61058fec2058",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "let _grain = case(_endTime - _startTime <= 6h, 1m, _endTime - _startTime <= 2d, 15m, 1h);\nWarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| extend Outcome = case(Status == \"Succeeded\", \"Succeeded\", Status == \"Failed\", \"Failed\", Status in (\"Canceled\", \"Cancelled\"), \"Canceled\", \"Other\")\n| summarize Executions = count() by TimeBin = bin(Timestamp, _grain), Outcome\n| order by TimeBin asc",
+      "id": "64dee9af-bb4f-43d7-be79-676b4a5064d7",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "WarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| where DurationMs >= 0\n| top 8 by DurationMs desc\n| project OperationId, DurationSeconds = round(DurationMs / 1000.0, 1), Outcome = case(Status == \"Succeeded\", \"Succeeded\", Status == \"Failed\", \"Failed\", Status in (\"Canceled\", \"Cancelled\"), \"Canceled\", \"Other\")",
+      "id": "af66e2d9-f1df-4013-a348-8eb4f19deb49",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Optionally map full item GUIDs to friendly display names in ItemNames.\nlet ItemNames = dynamic({});\nlet DisplayDuration = (milliseconds:real) {\n    let seconds = tolong(round(milliseconds / 1000.0, 0));\n    case(isnull(seconds), \"No data\", seconds < 60, strcat(seconds, \"s\"), seconds < 3600, strcat(tolong(seconds / 60), \"m \", seconds % 60, \"s\"), strcat(tolong(seconds / 3600), \"h \", tolong((seconds % 3600) / 60), \"m\"))\n};\nWarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| summarize Executions = count(), Failed = countif(Status == \"Failed\"), Canceled = countif(Status in (\"Canceled\", \"Cancelled\")), UnknownStatuses = countif(Status !in (\"Succeeded\", \"Failed\", \"Canceled\", \"Cancelled\")), DurationSamples = countif(DurationMs >= 0), P95Ms = percentile(iff(DurationMs >= 0, DurationMs, long(null)), 95), LastRecord = max(Timestamp) by ItemId, ItemKind\n| where Failed > 0 or Canceled > 0 or UnknownStatuses > 0 or P95Ms > 10000 or DurationSamples < 30\n| order by Failed desc, Canceled desc, P95Ms desc\n| take 20\n| project ItemId, Item = coalesce(tostring(ItemNames[ItemId]), ItemKind), Executions, Failed, Canceled, P95 = DisplayDuration(todouble(P95Ms)), Evidence = case(UnknownStatuses > 0, \"Unknown status\", DurationSamples == 0, \"No durations\", DurationSamples < 30, \"Low sample\", \"30+ samples\"), LastRecordUtc = format_datetime(LastRecord, \"MM-dd HH:mm\")",
+      "id": "3a751103-fb00-478c-86e8-40d76fb1d02b",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Take the OperationId to Query Insights using section 21.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where DurationMs >= 0\r\n| top 50 by DurationMs desc\r\n| project Timestamp, ItemId, ItemKind, OperationId, OperationName, Status,\r\n    DurationSeconds = round(DurationMs / 1000.0, 2),\r\n    CpuSeconds = round(CpuTimeMs / 1000.0, 2), ResultCode, SqlConnectionId",
+      "id": "58e61b7d-19b0-45f5-b88a-162a9bb791dd",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// CPU/elapsed is a descriptive ratio, NOT DOP, available cores, or CPU utilization.\r\n// Low ratios do not establish blocking or I/O waits.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where CpuTimeMs >= 0\r\n| top 50 by CpuTimeMs desc\r\n| extend CpuToElapsedRatio =\r\n    iff(DurationMs > 0, round(todouble(CpuTimeMs) / DurationMs, 2), real(null))\r\n| project Timestamp, ItemId, ItemKind, OperationId, OperationName, Status,\r\n    DurationMs, CpuTimeMs, CpuToElapsedRatio, SqlConnectionId",
+      "id": "2b5f115e-324d-4652-8f91-6737ec5fdd0b",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Successful executions only; compare like operation names and require samples.\r\n// OperationName is NOT a query hash: inspect Query Insights before declaring regression.\r\n// Exclude the newest five minutes as an example delay allowance; tune for your data.\r\nlet WindowEnd = min_of(_endTime, now()) - 5m;\r\nlet RecentStart = WindowEnd - 1h;\r\nlet BaselineStart = RecentStart - 24h;\r\nlet Samples = materialize(\r\n    WarehouseExecutions\n    | where isempty(_itemId) or ItemId == _itemId\r\n    | where Timestamp >= BaselineStart and Timestamp < WindowEnd\r\n    | where Status == \"Succeeded\" and DurationMs >= 0\r\n    | project Timestamp, ItemId, ItemKind, OperationName, DurationMs\r\n);\r\nlet Baseline =\r\n    Samples\r\n    | where Timestamp < RecentStart\r\n    | summarize BaselineCount = count(), BaselineP95Ms = percentile(DurationMs, 95)\r\n        by ItemId, ItemKind, OperationName;\r\nSamples\r\n| where Timestamp >= RecentStart\r\n| summarize RecentCount = count(), RecentP95Ms = percentile(DurationMs, 95)\r\n    by ItemId, ItemKind, OperationName\r\n| join kind=inner Baseline on ItemId, ItemKind, OperationName\r\n| where RecentCount >= 30 and BaselineCount >= 100 and BaselineP95Ms > 0\r\n| extend P95Ratio = round(RecentP95Ms / BaselineP95Ms, 2),\r\n    IncreaseMs = RecentP95Ms - BaselineP95Ms\r\n| where P95Ratio >= 2.0 and IncreaseMs >= 1000\r\n| order by P95Ratio desc",
+      "id": "c6380fe5-e3ec-464d-99fc-451ea940aa25",
+      "usedVariables": [
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Track shifts between bands instead of relying on averages.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where DurationMs >= 0\r\n| extend DurationBand = case(\r\n    DurationMs < 1000, \"1: <1s\",\r\n    DurationMs < 10000, \"2: 1s-<10s\",\r\n    DurationMs < 60000, \"3: 10s-<1m\",\r\n    DurationMs < 300000, \"4: 1m-<5m\",\r\n    \"5: >=5m\")\r\n| summarize Queries = count(), TotalCpuMs = sum(CpuTimeMs)\r\n    by DurationBand, Status\r\n| order by DurationBand asc, Status asc",
+      "id": "9d1a9d1f-cb51-44a5-9bba-df4a3940285a",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// NOT live concurrency: excludes running/unrecorded queries and can undercount.\r\n// Each minute shows average overlap, not peak concurrency. Restrict ItemId first\r\n// on busy workspaces; expansion is bounded to six hours (<=361 bins per event).\r\n// Only records generated within the selected range are considered; delayed records may be missed.\r\nlet WindowEnd = bin(min_of(_endTime, now()) - 5m, 1m);\r\nlet WindowStart = max_of(_startTime, WindowEnd - 6h);\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= WindowStart and Timestamp < _endTime\n| where WindowEnd > WindowStart\r\n| where OperationEndTime > WindowStart and OperationStartTime < WindowEnd\r\n| where OperationEndTime > OperationStartTime\r\n| extend ClippedStart = max_of(OperationStartTime, WindowStart),\r\n    ClippedEnd = min_of(OperationEndTime, WindowEnd)\r\n| mv-expand Minute = range(bin(ClippedStart, 1m), bin(ClippedEnd, 1m), 1m) to typeof(datetime)\r\n| extend OverlapMs =\r\n    (min_of(ClippedEnd, Minute + 1m) - max_of(ClippedStart, Minute)) / 1ms\r\n| where OverlapMs > 0\r\n| summarize AverageObservedOverlap = sum(OverlapMs) / 60000.0\r\n    by ItemId, ItemKind, Minute\r\n| order by Minute asc",
+      "id": "d4fc9f14-29cf-4c12-9d86-4dcb0f6706c5",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// High shares suggest investigating a few executions before broad tuning changes.\r\n// Only known nonnegative CPU samples contribute to this denominator.\r\nlet Samples = materialize(\r\n    WarehouseExecutions\n    | where isempty(_itemId) or ItemId == _itemId\r\n    | where Timestamp >= _startTime and Timestamp < _endTime\r\n    | where CpuTimeMs >= 0\r\n    | project ItemId, ItemKind, OperationId, OperationName, CpuTimeMs, DurationMs\r\n);\r\nlet Totals = Samples | summarize ItemCpuMs = sum(CpuTimeMs) by ItemId, ItemKind;\r\nSamples\r\n| join kind=inner Totals on ItemId, ItemKind\r\n| where ItemCpuMs > 0\r\n| extend ItemCpuSharePct = round(100.0 * CpuTimeMs / ItemCpuMs, 2)\r\n| top 100 by ItemCpuSharePct desc\r\n| project ItemId, ItemKind, OperationId, OperationName, CpuTimeMs,\r\n    DurationMs, ItemCpuSharePct",
+      "id": "ac3bbf9e-b8d2-4c9a-8f41-06ff640333d1",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Good = succeeded within 10 seconds. Failed, canceled, unknown-status, and\r\n// missing-duration events are not good. This is a query-event SLI, not uptime.\r\nlet TargetPct = 99.0;\r\nlet DurationLimitMs = 10000;\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| summarize\r\n    Total = count(),\r\n    Good = countif(Status == \"Succeeded\" and DurationMs between (0 .. DurationLimitMs))\r\n    by ItemId, ItemKind\r\n| extend Bad = Total - Good, AllowedBad = Total * (100.0 - TargetPct) / 100.0\r\n| extend\r\n    GoodPct = round(100.0 * Good / Total, 3),\r\n    ErrorBudgetConsumedPct = round(100.0 * Bad / AllowedBad, 2)\r\n| extend BudgetExceeded = Bad > AllowedBad\r\n| order by ErrorBudgetConsumedPct desc",
+      "id": "236e9cc0-4586-4631-909b-6f46ddad162f",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Alert candidate: minimum samples, >=5-point increase, and >=10% recent failures.\r\nlet WindowEnd = min_of(_endTime, now()) - 5m;\r\nlet RecentStart = WindowEnd - 1h;\r\nlet BaselineStart = RecentStart - 24h;\r\nlet Samples = materialize(\r\n    WarehouseExecutions\n    | where isempty(_itemId) or ItemId == _itemId\r\n    | where Timestamp >= BaselineStart and Timestamp < WindowEnd\r\n    | project Timestamp, ItemId, ItemKind, Status\r\n);\r\nlet Baseline =\r\n    Samples\r\n    | where Timestamp < RecentStart\r\n    | summarize BaselineCount = count(), BaselineFailed = countif(Status == \"Failed\")\r\n        by ItemId, ItemKind\r\n    | extend BaselineFailurePct = 100.0 * BaselineFailed / BaselineCount;\r\nSamples\r\n| where Timestamp >= RecentStart\r\n| summarize RecentCount = count(), RecentFailed = countif(Status == \"Failed\")\r\n    by ItemId, ItemKind\r\n| extend RecentFailurePct = 100.0 * RecentFailed / RecentCount\r\n| join kind=inner Baseline on ItemId, ItemKind\r\n| where RecentCount >= 20 and BaselineCount >= 100\r\n| extend IncreasePercentagePoints = RecentFailurePct - BaselineFailurePct\r\n| where RecentFailurePct >= 10 and IncreasePercentagePoints >= 5\r\n| project ItemId, ItemKind, RecentCount, RecentFailed,\r\n    RecentFailurePct = round(RecentFailurePct, 2),\r\n    BaselineFailurePct = round(BaselineFailurePct, 2),\r\n    IncreasePercentagePoints = round(IncreasePercentagePoints, 2)\r\n| order by IncreasePercentagePoints desc",
+      "id": "7582d068-552f-4b5b-929a-68cbdeac551a",
+      "usedVariables": [
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// \"New\" means absent from this item's preceding seven-day baseline, not globally new.\r\nlet RecentStart = _endTime - 1h;\r\nlet BaselineStart = RecentStart - 7d;\r\nlet SeenBefore =\r\n    WarehouseExecutions\n    | where isempty(_itemId) or ItemId == _itemId\r\n    | where Timestamp >= BaselineStart and Timestamp < RecentStart\r\n    | where Status == \"Failed\" and isnotempty(ResultCode)\r\n    | distinct ItemId, ItemKind, ResultCode;\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= RecentStart and Timestamp < _endTime\r\n| where Status == \"Failed\" and isnotempty(ResultCode)\r\n| summarize Failures = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp),\r\n    ExampleOperationIds = make_set(OperationId, 5)\r\n    by ItemId, ItemKind, ResultCode\r\n| join kind=leftanti SeenBefore on ItemId, ItemKind, ResultCode\r\n| order by Failures desc",
+      "id": "44e8f894-179f-45d6-8e21-8880a87f3b89",
+      "usedVariables": [
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Cancellation does not establish a timeout, user action, or service fault.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| summarize\r\n    Queries = count(),\r\n    Canceled = countif(Status in (\"Canceled\", \"Cancelled\")),\r\n    CanceledCpuMs = sumif(CpuTimeMs, Status in (\"Canceled\", \"Cancelled\"))\r\n    by ItemId, ItemKind, OperationName\r\n| where Queries >= 20 and Canceled > 0\r\n| extend CancellationPct = round(100.0 * Canceled / Queries, 2)\r\n| order by CancellationPct desc, CanceledCpuMs desc",
+      "id": "596f67ec-8b14-4716-a8c6-9c44b611dfd5",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Prioritize expensive unsuccessful executions, without assuming the CPU was avoidable.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| summarize\r\n    Queries = count(),\r\n    UnsuccessfulQueries = countif(Status in (\"Failed\", \"Canceled\", \"Cancelled\")),\r\n    TotalCpuMs = sum(CpuTimeMs),\r\n    UnsuccessfulCpuMs = sumif(CpuTimeMs, Status in (\"Failed\", \"Canceled\", \"Cancelled\")),\r\n    CpuSamples = countif(isnotnull(CpuTimeMs))\r\n    by ItemId, ItemKind\r\n| extend UnsuccessfulCpuPct =\r\n    iff(TotalCpuMs > 0, round(100.0 * UnsuccessfulCpuMs / TotalCpuMs, 2), real(null))\r\n| order by UnsuccessfulCpuMs desc",
+      "id": "9643ffcf-760e-4a33-9d10-4aa84537aba3",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Distinguish workload composition changes from slower individual executions.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| summarize\r\n    Queries = count(),\r\n    Failed = countif(Status == \"Failed\"),\r\n    P50Ms = percentile(DurationMs, 50),\r\n    P95Ms = percentile(DurationMs, 95),\r\n    TotalCpuMs = sum(CpuTimeMs)\r\n    by ItemId, ItemKind, OperationName\r\n| extend FailurePct = round(100.0 * Failed / Queries, 2)\r\n| order by ItemId asc, Queries desc",
+      "id": "8060ac0c-93aa-4cda-b7b5-801565899972",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Fingerprints represent complete identity claims, not verified stable user IDs.\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| extend IdentityFingerprint = hash_sha256(tostring(Identity))\r\n| summarize\r\n    Queries = count(),\r\n    Failed = countif(Status == \"Failed\"),\r\n    TotalCpuMs = sum(CpuTimeMs),\r\n    P95Ms = percentile(DurationMs, 95)\r\n    by ItemId, ItemKind, IdentityFingerprint\r\n| top 50 by TotalCpuMs desc",
+      "id": "3d85b0dd-4b32-46d2-9ab9-5dc79dd427e9",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// UTC: Sunday=0. Totals cover the selected range; they are not per-day averages.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| extend DayOfWeek = toint(dayofweek(Timestamp) / 1d),\r\n    HourUtc = datetime_part(\"hour\", Timestamp)\r\n| summarize\r\n    Queries = count(),\r\n    P95Ms = percentile(DurationMs, 95),\r\n    CpuHours = sum(CpuTimeMs) / 3600000.0\r\n    by ItemId, ItemKind, DayOfWeek, HourUtc\r\n| order by ItemId asc, DayOfWeek asc, HourUtc asc",
+      "id": "13975dbb-bfbd-4fcd-8717-4c8cefc4a8d7",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Historical activity per connection, NOT open connections or active sessions.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where isnotempty(SqlConnectionId)\r\n| summarize\r\n    Queries = count(),\r\n    Failed = countif(Status == \"Failed\"),\r\n    TotalCpuMs = sum(CpuTimeMs),\r\n    P95Ms = percentile(DurationMs, 95),\r\n    FirstRecord = min(Timestamp),\r\n    LastRecord = max(Timestamp)\r\n    by ItemId, ItemKind, SqlConnectionId\r\n| top 50 by Queries desc",
+      "id": "ff1f0ec6-722f-4a39-a2aa-99890d9454da",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Hourly completion-record counts; full hours only, with a five-minute allowance.\r\n// Daily seasonality (24 bins), 14-day history. Tune for your workload/calendar.\r\n// Zero-filled bins may mean missing telemetry, not actual inactivity.\r\n// Items with <7 days of observed history or <100 events are excluded.\r\n// The model fits available history: this is exploratory, not a validated alert.\r\nlet WindowEnd = bin(min_of(_endTime, now()) - 5m, 1h);\r\nlet WindowStart = WindowEnd - 14d;\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= WindowStart and Timestamp < WindowEnd\r\n| make-series Queries = count() default=0,\r\n    OlderEvents = countif(Timestamp < WindowEnd - 7d) default=0 on Timestamp\r\n    from WindowStart to WindowEnd step 1h by ItemId, ItemKind\r\n| extend TotalQueries = array_sum(Queries)\r\n| where TotalQueries >= 100 and array_sum(OlderEvents) > 0\r\n| extend (Anomaly, Score, Baseline) = series_decompose_anomalies(Queries, 2.5, 24, \"linefit\")\r\n| mv-expand Timestamp to typeof(datetime), Queries to typeof(long),\r\n    Anomaly to typeof(long), Score to typeof(real), Baseline to typeof(real)\r\n| where Timestamp >= WindowEnd - 24h and Anomaly != 0\r\n| project Timestamp, ItemId, ItemKind, Queries,\r\n    ExpectedQueries = round(Baseline, 1), Anomaly, Score\r\n| order by Timestamp desc, Score desc",
+      "id": "e5f68978-309f-493c-9950-8b6f9a167c45",
+      "usedVariables": [
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "let _grain = case(_endTime - _startTime <= 6h, 1m, _endTime - _startTime <= 2d, 15m, 1h);\nWarehouseExecutions\n| where Timestamp >= _startTime and Timestamp < _endTime\n| where isempty(_itemId) or ItemId == _itemId\n| where CpuTimeMs >= 0\n| summarize CpuSeconds = sum(CpuTimeMs) / 1000.0 by TimeBin = bin(Timestamp, _grain), ItemId\n| order by TimeBin asc",
+      "id": "045be460-c2c3-4c93-905e-03e7c0893171",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Start here before trusting aggregates. Repeated IDs are a signal to investigate,\r\n// not proof of duplicates: dcount is approximate. No rows can also mean no workload.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| summarize\r\n    Events = count(),\r\n    ApproxExecutionIds = dcount(OperationId),\r\n    MissingOperationIds = countif(isempty(OperationId)),\r\n    MissingDuration = countif(isnull(DurationMs)),\r\n    NegativeDuration = countif(DurationMs < 0),\r\n    MissingCpu = countif(isnull(CpuTimeMs)),\r\n    NegativeCpu = countif(CpuTimeMs < 0),\r\n    MissingEndTime = countif(isnull(OperationEndTime)),\r\n    InvalidIntervals = countif(OperationStartTime > OperationEndTime),\r\n    UnknownStatuses = countif(Status !in (\"Succeeded\", \"Failed\", \"Canceled\", \"Cancelled\")),\r\n    FirstRecord = min(Timestamp),\r\n    LastRecord = max(Timestamp),\r\n    ObservedStatuses = make_set(Status, 20)\r\n    by ItemId, ItemKind\r\n| order by Events desc",
+      "id": "2fd551b6-7652-44f3-a561-2a021fa3e7e1",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Timestamp - OperationEndTime measures generation delay, NOT full ingestion latency.\r\n// Large/negative values merit investigation before using tight alert windows.\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where isnotnull(OperationEndTime)\r\n| extend GenerationDelaySeconds = (Timestamp - OperationEndTime) / 1s\r\n| summarize\r\n    Events = count(),\r\n    NegativeDelays = countif(GenerationDelaySeconds < 0),\r\n    P50DelaySeconds = percentile(GenerationDelaySeconds, 50),\r\n    P95DelaySeconds = percentile(GenerationDelaySeconds, 95),\r\n    MaxDelaySeconds = max(GenerationDelaySeconds)\r\n    by ItemId, ItemKind\r\n| order by P95DelaySeconds desc",
+      "id": "a7c61ab6-2b43-496b-b506-5268466150a2",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Missing telemetry is not proof of an outage.\nlet WindowEnd = min_of(_endTime, now());\nlet ExpectedItems =\n    print Items = split(_expectedItemIds, \",\")\n    | mv-expand Items to typeof(string)\n    | project ItemId = trim(@\"\\s+\", Items)\n    | where isnotempty(ItemId)\n    | union (print ItemId = _itemId | where isnotempty(ItemId))\n    | distinct ItemId\n    | where isempty(_itemId) or ItemId == _itemId;\nlet Activity =\n    WarehouseExecutions\n    | where isempty(_itemId) or ItemId == _itemId\n    | where Timestamp >= WindowEnd - 24h and Timestamp < WindowEnd\n    | summarize RecentCompletions = countif(Timestamp >= WindowEnd - 30m),\n        LastRecord = max(Timestamp) by ItemId;\nExpectedItems\n| join kind=leftouter Activity on ItemId\n| extend RecentCompletions = coalesce(RecentCompletions, tolong(0))\n| where RecentCompletions == 0\n| project ItemId, RecentCompletions, LastRecord",
+      "id": "812e42bc-34c4-4118-bf97-435e50588e82",
+      "usedVariables": [
+        "_endTime",
+        "_itemId",
+        "_expectedItemIds"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "parameter",
+        "parameterId": "3f7b3b34-5e19-4fc7-8cb7-a24460731d93"
+      },
+      "text": "// Set the Operation ID dashboard parameter. The selected time range applies.\r\nlet SelectedOperationId = _operationId;\r\nWarehouseExecutions\n| where isempty(_itemId) or ItemId == _itemId\r\n| where Timestamp >= _startTime and Timestamp < _endTime\r\n| where isnotempty(SelectedOperationId) and OperationId == SelectedOperationId\r\n| project Timestamp, OperationStartTime, OperationEndTime, ItemId, ItemKind,\r\n    OperationId, OperationName, Status, ResultCode, DurationMs, CpuTimeMs,\r\n    SqlConnectionId, CapacityId, WorkspaceId, Region\r\n| order by Timestamp asc\r\n//\r\n// Then open the returned item and run this T-SQL in its SQL editor, NOT here:\r\n// SELECT *\r\n// FROM queryinsights.exec_requests_history\r\n// WHERE distributed_statement_id = '<operation-guid>';\r\n// Query Insights can take up to 15 minutes to show a completed execution.",
+      "id": "95efef98-74be-463a-9955-5be5332f2611",
+      "usedVariables": [
+        "_startTime",
+        "_endTime",
+        "_itemId",
+        "_operationId"
+      ]
+    }
+  ]
+}
