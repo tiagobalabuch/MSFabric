@@ -378,7 +378,9 @@ on each page. Full execution, connection and item identifiers remain available i
 Overview preserves the manually adjusted three-row header: a native Markdown title,
 subtitle/UTC and interaction instructions share one wide tile; a separate
 [vector icon](./Monitoring/images/warehouse-monitoring-icon.svg) sits to the left.
-The icon uses a centered vector canvas, a 112-by-80 display size and stronger strokes.
+The icon uses a tightly fitted, centered vector canvas, a 192-by-108 intrinsic display size
+and stronger strokes. Fabric's Markdown image rule scales it down to the available width;
+the wider image canvas brings its center closer to the icon tile's center.
 Its tile occupies three columns; the adjacent text tile occupies the remaining 21 columns.
 This avoids shrinking the icon into the previous narrow tile while keeping the same header
 height. SVG centering controls the artwork within the image, not the Markdown tile's padding.
@@ -387,9 +389,11 @@ queries/interactions, parameters and template connection settings remain unchang
 The original [PNG banner](./Monitoring/images/warehouse-monitoring-header.png)
 is retained but no longer used by the dashboard.
 **Push the SVG icon to GitHub `main` before importing the dashboard.** Its Markdown tile uses:
-`https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg?v=2`.
+`https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg?v=3`.
 The query suffix separates this larger version from previously cached image requests;
 it does not publish local changes. Push both the SVG and dashboard updates.
+GFM `![alt](URL)` syntax does not specify image dimensions or centering. The template controls
+these through the SVG canvas and tile geometry, not raw HTML alignment or inline-style hacks.
 Verify that URL displays the icon directly for dashboard viewers and that Fabric renders the
 SVG. The title and instructions do not depend on the image loading. A local/session path or
 a raw GitHub URL returning 404 cannot render in Fabric. For a private repository or blocked
