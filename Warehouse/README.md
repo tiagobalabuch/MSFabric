@@ -120,7 +120,7 @@ Source selector: [Data source parameters](https://learn.microsoft.com/en-us/fabr
 ### Multiple monitoring databases in one Eventhouse
 
 [WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json](./Monitoring/WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json)
-is a **separate template** with five pages, 58 query tiles and two short guide tiles.
+is a **separate template** with five pages, 58 query tiles and four short design/guide tiles.
 It includes metadata-based database discovery, observed-item discovery, four dashboard-scoped base queries, and automatic
 database-name metadata lookup.
 The original single-database dashboard is unchanged.
@@ -372,19 +372,23 @@ statistical-confidence guarantee.
 
 #### Visual summaries and retained details
 
-The 60 tiles use native visuals from the [supported-visuals list](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/dashboard-supported-visuals).
+The 62 tiles use native visuals from the [supported-visuals list](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/dashboard-supported-visuals).
 Summary charts sit alongside or above their detailed tables; optional companions appear lower
 on each page. Full execution, connection and item identifiers remain available in the tables.
-Overview uses a compact one-row **Warehouse Monitoring (UTC)** text header with selectable
-interaction cues and a Query Insights documentation link. It does not depend on external
-image hosting or reserve empty space for an unavailable image.
-The optional [Warehouse Monitoring header image](./Monitoring/warehouse-monitoring-header.png)
-remains available. To enable it, first publish it to an approved viewer-accessible HTTPS
-location and verify the URL loads directly for dashboard viewers. A local/session path or a
-raw GitHub URL returning 404 cannot render in Fabric.
-Then edit the Overview Markdown tile to add `![Warehouse Monitoring](HTTPS_URL)`, increase
-its height only enough for the image and text, and move the visuals below it by the same
-height difference. The template does not upload or publish the image automatically.
+Overview renders **Warehouse Monitoring**, its subtitle and UTC label as native Markdown,
+not raster lettering. A separate [vector icon](./Monitoring/images/warehouse-monitoring-icon.svg)
+sits to the left. Interaction instructions and Query Insights are in their own one-row text
+tile below, so the image cannot push those instructions out of the header's scroll area.
+The combined header remains three rows high; KPI cards and all other data tiles stay in
+their existing positions. The original [PNG banner](./Monitoring/images/warehouse-monitoring-header.png)
+is retained but no longer used by the dashboard.
+**Push the SVG icon to GitHub `main` before importing the dashboard.** Its Markdown tile uses:
+`https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg`.
+Verify that URL displays the icon directly for dashboard viewers and that Fabric renders the
+SVG. The title and instructions do not depend on the image loading. A local/session path or
+a raw GitHub URL returning 404 cannot render in Fabric. For a private repository or blocked
+GitHub access, use approved viewer-accessible HTTPS hosting and replace the URL in the tile.
+The template does not upload or publish the image automatically.
 Its existing coverage summary sits directly below the four primary KPI cards; freshness keeps
 its independent 30-day lookback and explicit no-record handling. The four analytical pages
 start with visuals instead of page-wide banners; relevant caveats remain in tile titles,
@@ -432,8 +436,9 @@ shading, with rounded display values. Charts label units and use stable P50/P95/
 colors. Generation-delay bars retain negative values and a zero reference; delay is record
 generation relative to completion, not ingestion latency.
 
-After importing, verify the Overview header fits at the viewer's window size; if text
-wraps or clips, increase its height in Edit mode and move the rows below it accordingly.
+After importing, verify the SVG icon loads and both native-text tiles fit at the viewer's window
+size without internal scrollbars. If text wraps or clips, increase the affected row's height in
+Edit mode and move the rows below it accordingly.
 Verify axis order/units, legends, chart selections and right-click
 drillthrough in Fabric with a representative viewer. Test no records, limited samples,
 zero durations, missing caller configuration and a selected connection. Check KPI and
