@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 64" width="128" height="64" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22.5 2 84 60" width="112" height="80" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title">
   <title id="title">Warehouse monitoring</title>
-  <g fill="none" stroke="#009aa4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#009aa4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <ellipse cx="57" cy="12" rx="17" ry="6"/>
     <path d="M40 12v32c0 3 8 6 17 6M74 12v17M40 23c0 3 8 6 17 6 6 0 12-1 15-3M40 34c0 3 8 6 17 6"/>
     <circle cx="75" cy="44" r="14" fill="#ffffff"/>

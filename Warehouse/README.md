@@ -120,7 +120,7 @@ Source selector: [Data source parameters](https://learn.microsoft.com/en-us/fabr
 ### Multiple monitoring databases in one Eventhouse
 
 [WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json](./Monitoring/WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json)
-is a **separate template** with five pages, 58 query tiles and four short design/guide tiles.
+is a **separate template** with five pages, 58 query tiles and three short design/guide tiles.
 It includes metadata-based database discovery, observed-item discovery, four dashboard-scoped base queries, and automatic
 database-name metadata lookup.
 The original single-database dashboard is unchanged.
@@ -372,18 +372,24 @@ statistical-confidence guarantee.
 
 #### Visual summaries and retained details
 
-The 62 tiles use native visuals from the [supported-visuals list](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/dashboard-supported-visuals).
+The 61 tiles use native visuals from the [supported-visuals list](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/dashboard-supported-visuals).
 Summary charts sit alongside or above their detailed tables; optional companions appear lower
 on each page. Full execution, connection and item identifiers remain available in the tables.
-Overview renders **Warehouse Monitoring**, its subtitle and UTC label as native Markdown,
-not raster lettering. A separate [vector icon](./Monitoring/images/warehouse-monitoring-icon.svg)
-sits to the left. Interaction instructions and Query Insights are in their own one-row text
-tile below, so the image cannot push those instructions out of the header's scroll area.
-The combined header remains three rows high; KPI cards and all other data tiles stay in
-their existing positions. The original [PNG banner](./Monitoring/images/warehouse-monitoring-header.png)
+Overview preserves the manually adjusted three-row header: a native Markdown title,
+subtitle/UTC and interaction instructions share one wide tile; a separate
+[vector icon](./Monitoring/images/warehouse-monitoring-icon.svg) sits to the left.
+The icon uses a centered vector canvas, a 112-by-80 display size and stronger strokes.
+Its tile occupies three columns; the adjacent text tile occupies the remaining 21 columns.
+This avoids shrinking the icon into the previous narrow tile while keeping the same header
+height. SVG centering controls the artwork within the image, not the Markdown tile's padding.
+Overview data tiles follow the manual export's layout. Detail-page layouts and all
+queries/interactions, parameters and template connection settings remain unchanged.
+The original [PNG banner](./Monitoring/images/warehouse-monitoring-header.png)
 is retained but no longer used by the dashboard.
 **Push the SVG icon to GitHub `main` before importing the dashboard.** Its Markdown tile uses:
-`https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg`.
+`https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg?v=2`.
+The query suffix separates this larger version from previously cached image requests;
+it does not publish local changes. Push both the SVG and dashboard updates.
 Verify that URL displays the icon directly for dashboard viewers and that Fabric renders the
 SVG. The title and instructions do not depend on the image loading. A local/session path or
 a raw GitHub URL returning 404 cannot render in Fabric. For a private repository or blocked
@@ -436,7 +442,7 @@ shading, with rounded display values. Charts label units and use stable P50/P95/
 colors. Generation-delay bars retain negative values and a zero reference; delay is record
 generation relative to completion, not ingestion latency.
 
-After importing, verify the SVG icon loads and both native-text tiles fit at the viewer's window
+After importing, verify the updated SVG icon loads and the combined text tile fits at the viewer's window
 size without internal scrollbars. If text wraps or clips, increase the affected row's height in
 Edit mode and move the rows below it accordingly.
 Verify axis order/units, legends, chart selections and right-click

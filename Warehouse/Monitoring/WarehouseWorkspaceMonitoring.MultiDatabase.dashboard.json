@@ -17,12 +17,12 @@
       "visualType": "markdownCard",
       "pageId": "a69b584d-8c05-4f7d-948a-6e5a17123b4a",
       "layout": {
-        "x": 2,
+        "x": 3,
         "y": 0,
-        "width": 22,
-        "height": 2
+        "width": 21,
+        "height": 3
       },
-      "markdownText": "## Warehouse Monitoring\n\nReal-time Dashboard | **UTC**",
+      "markdownText": "## Warehouse Monitoring | Real-time Dashboard | **UTC**\n\n**Click** outcomes to filter | **Drag** time charts to zoom | **Right-click** executions to investigate | [Query Insights](https://learn.microsoft.com/en-us/fabric/data-warehouse/query-insights)",
       "visualOptions": {}
     },
     {
@@ -34,25 +34,10 @@
       "layout": {
         "x": 0,
         "y": 0,
-        "width": 2,
-        "height": 2
+        "width": 3,
+        "height": 3
       },
-      "markdownText": "![Warehouse monitoring](https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg)",
-      "visualOptions": {}
-    },
-    {
-      "id": "508845ca-4962-4815-98d4-4b352fe7ecb9",
-      "title": "Overview interaction guide",
-      "hideTitle": true,
-      "visualType": "markdownCard",
-      "pageId": "a69b584d-8c05-4f7d-948a-6e5a17123b4a",
-      "layout": {
-        "x": 0,
-        "y": 2,
-        "width": 24,
-        "height": 1
-      },
-      "markdownText": "Click outcomes to filter | Drag time charts to zoom | Right-click executions to investigate | [Query Insights](https://learn.microsoft.com/en-us/fabric/data-warehouse/query-insights)",
+      "markdownText": "![Warehouse monitoring](https://raw.githubusercontent.com/tiagobalabuch/MSFabric/main/Warehouse/Monitoring/images/warehouse-monitoring-icon.svg?v=2)",
       "visualOptions": {}
     },
     {
