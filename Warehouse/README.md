@@ -120,7 +120,7 @@ Source selector: [Data source parameters](https://learn.microsoft.com/en-us/fabr
 ### Multiple monitoring databases in one Eventhouse
 
 [WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json](./Monitoring/WarehouseWorkspaceMonitoring.MultiDatabase.dashboard.json)
-is a **separate template** with five pages, 37 query tiles and five short guide tiles.
+is a **separate template** with five pages, 58 query tiles and two short guide tiles.
 It includes metadata-based database discovery, observed-item discovery, four dashboard-scoped base queries, and automatic
 database-name metadata lookup.
 The original single-database dashboard is unchanged.
@@ -146,7 +146,10 @@ One Eventhouse
 2. Add **one existing monitoring KQL database in the shared Eventhouse** through
    **Manage > Data sources > Add > KQL Database**.
    Select it in **Monitoring connection**, save the dashboard, and set it as that parameter's default.
-   Afterward, the explicitly nonworking setup source can be removed. Do not add every monitoring
+   The template source is labeled **Connect monitoring database** and is deliberately nonworking.
+   Display names are labels, not connection-validation messages: binding a database does not
+   automatically rename its source. Name the configured source **Warehouse monitoring** or
+   another short customer-owned label. Afterward, the setup source can be removed. Do not add every monitoring
    database as a dashboard source; the base query resolves them within the connected Eventhouse.
 3. Open **Manage > Base queries > _WarehouseExecutions**. Confirm that its customer-owned
    wildcard `*_Monitoring_item_*_Database` matches exactly the intended monitoring databases.
@@ -284,7 +287,7 @@ Clear Item ID override, Operation ID, SQL connection ID and expected IDs before 
 The Performance cards/trend/explorer and Overview cards/tables share the explorer filters.
 Reliability, Workload, Diagnostics, and historical latency comparisons deliberately **ignore**
 those filters; they retain scope/item selection and their documented windows. Rank/Top N
-affect only the execution explorer. The histogram and outcome chart are context charts as
+affect the execution explorer and its ranked bar/scatter companions. The histogram and outcome chart are context charts as
 described above. A filter selection can persist when navigating between pages.
 
 **Coverage and telemetry freshness** distinguishes no telemetry in the selected window from
@@ -366,6 +369,77 @@ duration counts, original P50/P95 values, sample-guard status and explicit log-o
 Use it to distinguish a hidden zero percentile from missing telemetry. A long individual query
 does not necessarily determine its bucket's P95, and meeting the sample guard is not a
 statistical-confidence guarantee.
+
+#### Visual summaries and retained details
+
+The 60 tiles use native visuals from the [supported-visuals list](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/dashboard-supported-visuals).
+Summary charts sit alongside or above their detailed tables; optional companions appear lower
+on each page. Full execution, connection and item identifiers remain available in the tables.
+Overview uses a compact one-row **Warehouse Monitoring (UTC)** text header with selectable
+interaction cues and a Query Insights documentation link. It does not depend on external
+image hosting or reserve empty space for an unavailable image.
+The optional [Warehouse Monitoring header image](./Monitoring/warehouse-monitoring-header.png)
+remains available. To enable it, first publish it to an approved viewer-accessible HTTPS
+location and verify the URL loads directly for dashboard viewers. A local/session path or a
+raw GitHub URL returning 404 cannot render in Fabric.
+Then edit the Overview Markdown tile to add `![Warehouse Monitoring](HTTPS_URL)`, increase
+its height only enough for the image and text, and move the visuals below it by the same
+height difference. The template does not upload or publish the image automatically.
+Its existing coverage summary sits directly below the four primary KPI cards; freshness keeps
+its independent 30-day lookback and explicit no-record handling. The four analytical pages
+start with visuals instead of page-wide banners; relevant caveats remain in tile titles,
+descriptions and the Diagnostics investigation guide. No additional freshness query is added.
+
+| Page | Visual changes |
+|---|---|
+| Overview | Compact execution counts, stacked duration distribution, coverage summary cards and a ranked execution bar companion. Existing sample-aware success/failure/P95 cards remain. |
+| Performance | Labeled linear/log duration axes, duration-sample count columns, ranked duration-versus-CPU scatter and a latency-regression bar companion. Coverage and bucket-detail tables remain. |
+| Reliability | Horizontal bars for query-event SLO versus configured target, new errors and cancellation percentage; stacked recorded-CPU outcomes and a failure-regression bar companion. Original diagnostic detail tables remain. |
+| Workload | Absolute stacked operation mix, optional 100% composition, top-20 caller/claims CPU bars, UTC weekday/hour heatmap, observed/expected anomaly chart and optional stacked-area CPU composition. Per-item details remain. |
+| Diagnostics | Generation-delay bars, optional connection Time pivot and a Query Insights handoff guide. Execution, connection, identity, expected-item and data-quality tables remain. |
+
+Interpret the new summaries carefully:
+
+- **SLO bars** compare successful-within-threshold percentage with the current configured
+  target. Counts, sample status and the **uncapped** error budget remain in details; this is
+  a query-event SLO, not uptime. Relative blue table shading is magnitude, not a health threshold.
+- **Operation composition** uses the same underlying counts as the absolute chart.
+  A 100% display hides volume. Recorded CPU bars split valid nonnegative CPU into
+  failed/canceled and **remaining outcomes**, which includes unknown statuses. Neither split
+  nor the CPU area chart measures waste, CUs, utilization or billing.
+- **Heatmap** cells count raw records across the selected scope/items, not averages of
+  per-item summaries. Rows are ordered by UTC weekday (Sunday first), hours by 00-23.
+  Missing cells are unobserved, not proven zero. Use the retained per-item table to investigate.
+- **Anomaly chart** shows the surrounding recent 24-hour model context and observed-count
+  markers at flagged points. Its existing independent 14-day model, sample guards and
+  zero-filled modeling buckets remain: modeled zeros do not prove inactivity or uninterrupted
+  telemetry. The findings table retains scores and observed-history context.
+- **Scatter** uses the explorer's Rank by/Top N cohort, then excludes records without valid
+  elapsed/CPU values. It can therefore show fewer points than the table; overlapping points
+  can conceal records. It describes correlation, not causes of delays. Outcome selection and
+  execution/connection drillthrough use the existing parameters.
+- **Numeric KPI pilots** are neutral Number companions for success percentage and P95
+  seconds. Values are suppressed below Minimum samples; they have no static health zones.
+  The original sample-aware cards remain authoritative for dynamic targets, units and
+  no-data explanations. A numeric value is not a telemetry-freshness guarantee.
+- **Time pivot** is an optional native view of observed completed connection events with
+  available start timestamps. It ignores Operation ID like the connection table; no spans,
+  parent-child relationships or live sessions are fabricated. Availability/fallback depends
+  on the tenant's visual support. The connection table remains the reliable detailed view.
+
+Table formatting uses actual output columns: outcome/count warnings and relative numeric
+shading, with rounded display values. Charts label units and use stable P50/P95/threshold
+colors. Generation-delay bars retain negative values and a zero reference; delay is record
+generation relative to completion, not ingestion latency.
+
+After importing, verify the Overview header fits at the viewer's window size; if text
+wraps or clips, increase its height in Edit mode and move the rows below it accordingly.
+Verify axis order/units, legends, chart selections and right-click
+drillthrough in Fabric with a representative viewer. Test no records, limited samples,
+zero durations, missing caller configuration and a selected connection. Check KPI and
+Time pivot availability in that tenant; retain their primary-card/table companions if the
+optional visuals are unavailable. No custom visuals, writes, identity changes or cache
+changes are required.
 
 #### Thresholds and optional alerts
 
